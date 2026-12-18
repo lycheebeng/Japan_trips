@@ -11,13 +11,16 @@ It has four trip plans, each with day-by-day transport and fares:
 
 ## Files
 
-- `index.html`: the whole page (map, lists, trips, month calendar and tips).
-- `japan-geo.json`: the coastline map of Japan and its neighbours that the page draws.
-- `tools/make-map.mjs`: rebuilds `japan-geo.json`. Run `npm install` and then `npm run map`.
+- `index.html`: the page layout.
+- `style.css`: the look, including the phone layout, night map and printable booklet.
+- `data.js`: the content: places, trips, transport and fares, months and tips.
+- `app.js`: the map and everything you can press: filters, trip playback, seasonal colours and effects, night fireworks, place cards and trip booklets.
+- `japan-geo.json`: the map of Japan's prefectures and its neighbours that the page draws.
+- `tools/make-map.mjs`: rebuilds `japan-geo.json`. Run `npm install`, download the Natural Earth file named at the top of the script into `tools/`, then `npm run map`.
 
 ## Viewing it
 
-The page loads `japan-geo.json` with `fetch`, so open it through a web server rather than by double-clicking the file:
+The page loads its files with `fetch` and scripts, so open it through a web server rather than by double-clicking the file:
 
 ```
 python3 -m http.server
@@ -29,4 +32,4 @@ Fares were checked in December 2026; ones marked "estimate" on the page are roug
 
 ## Credits
 
-Coastlines are from [Natural Earth](https://www.naturalearthdata.com/) (public domain), through the `world-atlas` package. The page uses [Apache ECharts](https://echarts.apache.org/).
+Coastlines are from [Natural Earth](https://www.naturalearthdata.com/) (public domain), through the `world-atlas` package and the Natural Earth admin-1 file. Mountain heights are rounded figures. The page uses [Apache ECharts](https://echarts.apache.org/).
