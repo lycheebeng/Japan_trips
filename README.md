@@ -14,7 +14,7 @@ It has four trip plans, each with day-by-day transport and fares:
 - `index.html`: the page layout.
 - `style.css`: the look, including the phone layout, night map and printable booklet.
 - `data.js`: the content: places, trips, transport and fares, months and tips.
-- `app.js`: the map and everything you can press: filters, trip playback, seasonal colours and effects, night fireworks, place cards and trip booklets.
+- `app.js`: the map and everything you can press: the "Is it on the map?" search, filters, trip playback, seasonal colours and effects, night fireworks, place cards and trip booklets.
 - `japan-geo.json`: the map of Japan's prefectures and its neighbours that the page draws.
 - `tools/make-map.mjs`: rebuilds `japan-geo.json`. Run `npm install`, download the Natural Earth file named at the top of the script into `tools/`, then `npm run map`.
 

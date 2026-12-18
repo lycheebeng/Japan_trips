@@ -101,7 +101,7 @@ const initMap=async()=>{const fail=()=>{$('nomap').style.display='grid';$('loadi
 try{if(!echarts.getMap('jp')){const res=await fetch('japan-geo.json');if(!res.ok)throw 0;let json;
 if(res.body&&res.body.getReader){const rd=res.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('loadTxt').textContent=`Drawing the map… ${Math.round(got/1024)} KB`}
 const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}json=JSON.parse(new TextDecoder().decode(all))}else json=await res.json();
-echarts.registerMap('jp',json)}}catch(e){return fail()}
+GEOJSON=json;AREAS=null;echarts.registerMap('jp',json)}}catch(e){return fail()}
 chart=echarts.init($('map'),null,{renderer:'canvas'});chart.setOption(fullOpt());
 $('loading').classList.add('done');
 chart.on('click',p=>{if(p.seriesId==='pins'&&p.data)select(p.data.id,false)});
@@ -136,6 +136,49 @@ card.classList.add('on');card.querySelector('.x').onclick=()=>select(null);
 if(zoom&&chart){const v=view();flyTo([d.lon,d.lat],Math.max(v.z,d.r==='tokyo'?14:7))}
 refreshMap();if(zoom){sheet('peek');if(phone.matches)$('mapbox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
 if(zoom)setTimeout(()=>card.querySelector('.x').focus({preventScroll:true}),50)};
+
+/* ---------- Is it on the map? search ---------- */
+const norm=s=>String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff]+/g,' ').trim();
+const lev1=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1};
+const tripsWith=id=>TRIPS.filter(t=>t.days.some(d=>d[2].includes(id))).map(t=>t.name);
+const words=s=>s.split(' ').filter(Boolean);
+const IDX=D.map(d=>{const name=norm(d.n);return{d,name,nw:words(name),tw:words(norm(d.t)),rw:words(norm(REG[d.r]+' '+CATS[d.c]))}});
+let GEOJSON=null,AREAS=null;
+const areas=()=>{if(AREAS)return AREAS;AREAS=CITY.map(c=>({n:c[0],lon:c[2],lat:c[1]}));
+if(GEOJSON)for(const f of GEOJSON.features){if(f.properties.kind!=='pref')continue;let best=null,size=-1;for(const poly of f.geometry.coordinates){const r=poly[0];let a=180,b=-180,c=90,e=-90;for(const p of r){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);e=Math.max(e,p[1])}const s=(b-a)*(e-c);if(s>size){size=s;best=[(a+b)/2,(c+e)/2]}}
+AREAS.push({n:f.properties.name,ja:f.properties.ja,lon:best[0],lat:best[1],pref:true})}return AREAS};
+// returns {list, fuzzy}: exact word matches first; typo-tolerant matches only when nothing matches exactly
+const findPlaces=q=>{const toks=words(norm(q));if(!toks.length)return{list:[],fuzzy:false};
+const run=fz=>{const out=[];for(const x of IDX){let score=0,ok=true;for(const t of toks){let s=0;
+if(x.name.startsWith(t)||x.nw.some(w=>w.startsWith(t)))s=6;else if(t.length>=3&&x.name.includes(t))s=4;
+else if(x.tw.some(w=>w.startsWith(t)))s=2;else if(x.rw.some(w=>w.startsWith(t)))s=1;
+else if(fz&&t.length>=4&&[...x.nw,...x.tw].some(w=>w.length>=4&&lev1(w,t)))s=.5;
+if(!s){ok=false;break}score+=s}if(ok)out.push({d:x.d,score})}
+return out.sort((a,b)=>b.score-a.score||a.d.n.localeCompare(b.d.n)).map(o=>o.d)};
+const exact=run(false);return exact.length?{list:exact,fuzzy:false}:{list:run(true),fuzzy:true}};
+const findArea=q=>{const raw=q.trim(),n=norm(raw);if(n.length<3&&!/[\u3400-\u9fff]/.test(raw))return null;return areas().find(a=>{const an=norm(a.n);return(n.length>=3&&(an===n||an.startsWith(n)))||(a.ja&&raw.length>=2&&a.ja.startsWith(raw))})||null};
+const near=(lon,lat,k=3)=>D.map(d=>({d,km:Math.round(Math.hypot((d.lon-lon)*Math.cos(lat*Math.PI/180),d.lat-lat)*111)})).sort((a,b)=>a.km-b.km).slice(0,k);
+const fInput=$('find'),fList=$('findList');let fRes=[],fAct=-1;
+const fOpt=(d,i)=>{const tr=tripsWith(d.id);return`<li role="option" id="fo${i}" data-fid="${d.id}" aria-selected="${i===fAct}">${badge(d.c)}<span><strong>${esc(d.n)}</strong><small>${CATS[d.c]} · ${REG[d.r]}${tr.length?' · in '+tr.map(esc).join(', '):''}</small></span></li>`};
+const drawFind=()=>{const q=fInput.value.trim();if(!q){fList.hidden=true;fInput.setAttribute('aria-expanded','false');fInput.removeAttribute('aria-activedescendant');return}
+const r=findPlaces(q);fRes=r.list.slice(0,8);let h='';const more=r.list.length>8?` (showing 8 of ${r.list.length}, type more to narrow)`:'';
+if(fRes.length&&!r.fuzzy){h=`<li class="fhead" role="presentation">${r.list.length===1?'Yes, it is on the map':`Yes, ${r.list.length} places match`}${more}</li>`+fRes.map(fOpt).join('')}
+else if(fRes.length){h=`<li class="fhead" role="presentation">Nothing matches “${esc(q)}” exactly. Did you mean:</li>`+fRes.map(fOpt).join('')}
+else{const a=findArea(q),ns=a&&near(a.lon,a.lat),inside=ns&&ns[0].km<60;h=inside?`<li class="fhead" role="presentation">No saved place is named “${esc(q)}”, but you have places in or near ${esc(a.n)}:</li>`:`<li class="fhead no" role="presentation">Not on the map yet. None of your saved reels mention “${esc(q)}”.</li>`;
+if(a){fRes=ns.map(x=>x.d);h+=(inside?'':`<li class="fsub" role="presentation">${ns[0].km>150?`Nothing saved near ${esc(a.n)}. The closest saved places`:`Closest saved places to ${esc(a.n)}`}:</li>`)+ns.map((x,i)=>fOpt(x.d,i).replace('</small>',` · about ${x.km.toLocaleString('en')} km away</small>`)).join('')}}
+fList.innerHTML=h;fList.hidden=false;fInput.setAttribute('aria-expanded','true');
+if(fAct>=0&&fRes[fAct])fInput.setAttribute('aria-activedescendant','fo'+fAct);else fInput.removeAttribute('aria-activedescendant')};
+const pickFind=id=>{const d=byId[id];if(!d)return;if(!S.cats.has(d.c))S.cats.add(d.c);if(!inSeason(d))S.month=0;if(S.trip&&!tripsWith(id).includes(tripOf(S.trip).name)){if(S.play)stopPlay(true);S.trip=null}
+fList.hidden=true;fInput.setAttribute('aria-expanded','false');update(false);select(id,true);say(`${d.n} is on the map`)};
+let fTm=0;
+fInput.addEventListener('input',()=>{fAct=-1;clearTimeout(fTm);fTm=setTimeout(()=>{drawFind();const q=fInput.value.trim();if(q)say(fRes.length&&!fList.querySelector('.no')?`${fRes.length} match${fRes.length>1?'es':''}`:'Not on the map yet')},120)});
+fInput.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(fList.hidden)drawFind();if(!fRes.length)return;e.preventDefault();fAct=(fAct+(e.key==='ArrowDown'?1:-1)+fRes.length)%fRes.length;drawFind();const li=$('fo'+fAct);if(li)li.scrollIntoView({block:'nearest'})}
+else if(e.key==='Enter'){if(fRes.length){e.preventDefault();pickFind(fRes[Math.max(0,fAct)].id)}}
+else if(e.key==='Escape'){if(!fList.hidden){e.stopPropagation();fList.hidden=true;fInput.setAttribute('aria-expanded','false')}else if(fInput.value){fInput.value='';drawFind()}}});
+fInput.addEventListener('focus',()=>{if(fInput.value.trim())drawFind()});
+fList.addEventListener('mousedown',e=>e.preventDefault());
+fList.addEventListener('click',e=>{const li=e.target.closest('[data-fid]');if(li)pickFind(li.dataset.fid)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.find')){fList.hidden=true;fInput.setAttribute('aria-expanded','false')}});
 
 /* ---------- Trip covers ---------- */
 const COVER={
