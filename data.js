@@ -5,7 +5,7 @@ const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec
 // id, name, region, cat, lat, lon, best months ([] = any time), note
 const P=[
 ['narita','Narita eel lunch','east','eat',35.786,140.318,[],'Grilled eel on the old temple street in Narita. A saved reel calls it the first stop after landing at Narita, before you even reach Tokyo.'],
-['hitachisp','Hitachi Seaside Park','east','season',36.402,140.596,[4,5],'Hills of blue nemophila flowers, usually late April to early May. Red kochia bushes take over in October.'],
+['hitachisp','Hitachi Seaside Park','east','season',36.402,140.596,[4,5,10],'Hills of blue nemophila flowers, usually late April to early May. Red kochia bushes take over in October.'],
 ['hitachist','Hitachi Station sunrise','east','see',36.591,140.661,[11,12,1,2],'Glass-walled station café looking straight at the Pacific. Go for sunrise; winter mornings are clearest.'],
 ['oarai','Oarai ocean-view hotel','east','stay',36.313,140.577,[],'Sea-view rooms with dinner and breakfast. Suits a drive up the Ibaraki coast with Hitachi Seaside Park.'],
 ['benitsuru','Benitsuru pancakes','tokyo','eat',35.7125,139.7905,[],'Fluffy soufflé pancakes in Nishi-Asakusa. The queue starts long before opening, so join it early.'],
@@ -75,12 +75,12 @@ const P=[
 ['tazawa','Lake Tazawa','tohoku','see',39.724,140.663,[],'Japan’s deepest lake, one stop from Kakunodate on the Akita bullet train line.'],
 ['omagari','Omagari fireworks','tohoku','season',39.461,140.478,[8],'National fireworks competition, held on the last Saturday of August in recent years. Every viewing spot is ticketed. Stay in Morioka or Akita and reserve a late train back.'],
 ['sapporo','Sapporo','hok','eat',43.062,141.354,[11,12,1,2],'Base for Hokkaido, with seafood, ramen and sea-salt caramel ice cream.'],
-['noboribetsu','Noboribetsu onsen','hok','stay',42.498,141.148,[],'Hell Valley steam and onsen; an easy day tour from Sapporo.'],
+['noboribetsu','Noboribetsu onsen','hok','see',42.498,141.148,[],'Hell Valley steam and onsen; an easy day tour from Sapporo.'],
 ['niseko','Niseko & Mt Yotei','hok','snow',42.86,140.698,[12,1,2,3],'Powder snow, and Mt Yotei glowing blue at dusk from the Hirafu slopes.'],
 ['furano','Furano ski resort','hok','snow',43.332,142.354,[12,1,2,3],'Clear-day views over Furano town to the Tokachi peaks.'],
 ['biei','Biei','hok','see',43.588,142.467,[],'Rolling hills; a full-day bus tour from Furano or Asahikawa works.'],
 ['asahiyama','Asahiyama Zoo','hok','see',43.768,142.48,[12,1,2,3],'Penguin walks in winter and polar bears; near cheaper, quieter Asahikawa ski areas.'],
-['sounkyo','Sounkyo & Kurodake ropeway','hok','eat',43.723,142.953,[10,11,12,1,2],'Gorge onsen town with grilled crab legs and a ropeway up Kurodake.'],
+['sounkyo','Sounkyo & Kurodake ropeway','hok','see',43.723,142.953,[10,11,12,1,2],'Gorge onsen town with grilled crab legs and a ropeway up Kurodake.'],
 ['icebreaker','Drift-ice icebreaker cruise','hok','snow',44.02,144.29,[2,3],'Ship through sea ice off Abashiri or Monbetsu, usually February to early March.'],
 ['shibazakura','Higashimokoto Shibazakura Park','hok','season',43.849,144.178,[5],'Hillsides of pink moss phlox with a pink torii, mid May. Arrive before opening.'],
 ['tajiri','Tajiri fishing port Sunday market','kansai','eat',34.396,135.295,[1,2,3,4],'Grill-your-own seafood near Kansai airport, Sundays only, 7 am to noon; get there before 9. Oyster season is January to April.'],
@@ -131,29 +131,29 @@ const TIPREEL=[["reel/DFSvhvChutO"],["reel/C9htMjCvYHw","reel/DElvWuggQPz"],["re
 const D=P.map(a=>({id:a[0],n:a[1],r:a[2],c:a[3],lat:a[4],lon:a[5],m:a[6],t:a[7]}));
 const byId=Object.fromEntries(D.map(d=>[d.id,d]));
 const TRIPS=[
-{id:'first',name:'Tokyo, Fuji and Kansai',len:'12 days',when:'Best late March to mid April, or October to November. Avoid Golden Week (late April to early May).',days:[
+{id:'first',name:'Tokyo, Fuji and Kansai',len:'12 days',when:'Best late March to mid April, or October to November. Avoid Golden Week (late April to early May). Start on a Monday so day 12 lands on the market’s Sunday.',days:[
 ['Day 1','Land at Narita, eel lunch, evening in Shinjuku',['narita','shinjuku']],
 ['Day 2','Asakusa breakfast and temple, matcha, bay dinner cruise',['benitsuru','misojyu','sensoji','yasoha','yakata']],
 ['Day 3','Ginza wagyu bowl and cream puffs, Shibuya Sky at sunset, yakiniku',['inoue','ten','ginza','shibuyasky','araiya']],
 ['Day 4','Harajuku to Shibuya on foot, omurice in Nakameguro, a night out',['harajuku','shibuya','nakameguro','womb']],
 ['Day 5','Kamakura and Enoshima day trip',['goryo','kamabuddha','komachi','slamdunk','enoshima']],
-['Day 6','Bus to Fuji: Chureito at sunrise, Honcho Street, ridge hike, hoto',['chureito','honcho','arahike']],
-['Day 7','Lake Kawaguchi views and museums, then bullet train west',['ohashi','oishi','museums']],
+['Day 6','Bus to Fuji, Honcho Street, ridge hike to the lake, hoto. Stay by Lake Kawaguchi',['honcho','arahike']],
+['Day 7','Chureito at sunrise, lake views and museums, then bullet train west',['chureito','ohashi','oishi','museums']],
 ['Day 8','Osaka eating day',['dotonbori','kuromon','rondo','shinsekai']],
 ['Day 9','Universal Studios',['usj']],
 ['Day 10','Kyoto classics',['fushimi','kiyomizu','nishiki','gion']],
 ['Day 11','Arashiyama by scenic train, or Nara',['arashiyama','nara']],
 ['Day 12','Sunday market near the airport, then fly home',['tajiri']]]},
-{id:'hokkaido',name:'Hokkaido in winter',len:'9 days',when:'December to March. A saved reel did 9 days in November for about RM5,000 a person, flights about RM1,600 of that.',days:[
+{id:'hokkaido',name:'Hokkaido in winter',len:'9 days',when:'Late January to March, when the ski areas are open and the drift-ice icebreaker runs (day 9). For cost: a saved reel spent about RM5,000 a person on 9 days in November, flights about RM1,600 of that.',days:[
 ['Day 1','Fly into Sapporo',['sapporo']],
 ['Day 2','Day tour to Noboribetsu onsen',['noboribetsu']],
 ['Day 3','Niseko: ski, Mt Yotei at dusk',['niseko']],
 ['Day 4','Niseko',['niseko']],
-['Day 5','Furano skiing',['furano']],
+['Day 5','Train to Furano, most of the day; night skiing if you arrive in time',['furano']],
 ['Day 6','Biei hills bus tour',['biei']],
 ['Day 7','Asahiyama Zoo penguin walk',['asahiyama']],
 ['Day 8','Sounkyo gorge, Kurodake ropeway, crab',['sounkyo']],
-['Day 9','Drift-ice icebreaker (February), fly home',['icebreaker']]]},
+['Day 9','Drift-ice icebreaker, fly home',['icebreaker']]]},
 {id:'fireworks',name:'Late-summer fireworks in Tohoku',len:'6 days',when:'Full plan below, built around Saturday 28 August 2027 (expected; organisers usually confirm the date around February).',days:[
 ['Wed 25','Overnight flight lands in Tokyo. Asakusa, then ramen in Golden Gai. Stay near Ueno or Tokyo Station',['sensoji','nagi']],
 ['Thu 26','Rail pass starts. Bullet train to Morioka (about 2h 10m). Noodle crawl. Stay in Morioka for 3 nights',['morioka']],
@@ -172,9 +172,9 @@ budget:[['Flights KL to Tokyo, return','1,600','estimate; usually RM1,200 to 2,0
 ['Day 4','Aso lookout and lantern shrine',['daikanbo','kumanoza']],
 ['Day 5','Takachiho Gorge',['takachiho']],
 ['Day 6','Low-tide sea road and the seaside station',['nagabe','daisanto']],
-['Day 7','Kitakyushu night view, Motonosumi torii',['komonji','motonosumi']],
-['Day 8','Onomichi',['onomichi']],
-['Day 9','Kagawa: sky torii and mirror beach at sunset',['takaya','chichibu']],
+['Day 7','Drive north to Kitakyushu, night view from Mt Komonji. Stay in Kokura',['komonji']],
+['Day 8','Motonosumi torii in the morning, then bullet train to Onomichi',['motonosumi','onomichi']],
+['Day 9','Morning in Onomichi, then Kagawa: sky torii and mirror beach at sunset',['takaya','chichibu']],
 ['Day 10','Shodoshima, then home',['shodoshima']]]}
 ];
 const GO={
@@ -184,7 +184,7 @@ first:{note:'No national rail pass: it costs ¥50,000 for 7 days, well over thes
 ['Metro to Ginza and Shibuya, covered by the 72-hour ticket',0,0],
 ['Walk Harajuku to Shibuya; metro to Nakameguro, covered',0,0],
 ['Odakyu Enoshima-Kamakura Freepass from Shinjuku: train out and back, plus the Enoden line all day',1640,0],
-['Highway bus Shinjuku to Lake Kawaguchi, about 2 hours, book ahead; local Fujikyu train to Chureito and back',2600,1],
+['Highway bus Shinjuku to Lake Kawaguchi, about 2 hours, book ahead; local Fujikyu trains to Shimoyoshida for the hike today and for Chureito at sunrise tomorrow',2600,1],
 ['Fujikyu bus to Mishima, 90 min, ¥2,700, reserved seats open a month ahead; Hikari bullet train to Shin-Osaka, about 2h 15m, ¥12,300 reserved',15000,0],
 ['Osaka Metro around Namba, Kuromon and Shinsekai',800,1],
 ['JR from Osaka Station to Universal City and back, about 15 min each way',400,1],
@@ -211,12 +211,12 @@ fireworks:{note:'The pass is the big cost. Every JR train from Thursday to Monda
 kyushu:{note:'The car figure is for the whole car, so split it if two or more of you travel.',legs:[
 ['Subway Fukuoka Airport to Hakata, 5 min',260,1],
 ['Nishitetsu train Tenjin to Dazaifu, about 30 min, then on to Yanagawa and back to Tenjin',2000,1],
-['Pick up a hire car in Fukuoka for days 3 to 7 (car about ¥40,000 for 5 days, plus fuel and tolls). Fukuoka to Hita, about 1h 15m on the expressway',55000,1],
+['Pick up a hire car in Fukuoka for days 3 to 8 (car about ¥48,000 for 6 days, plus fuel and tolls; check the fee for dropping it in Kokura). Fukuoka to Hita, about 1h 15m on the expressway',63000,1],
 ['Drive Hita to Aso, about 1h 30m',0,0],
 ['Drive Aso to Takachiho, about 1h 15m. Gorge rowing boats cost extra',0,0],
 ['Drive to the Nagabe sea road at low tide, then the car ferry from Kumamoto across to Shimabara',4000,1],
-['Drive to Kitakyushu and over the Kanmon Bridge to Motonosumi; drop the car in Kokura',0,0],
-['Bullet train Kokura to Fukuyama, about 1 hour, then JR local to Onomichi, 20 min',10500,1],
+['Drive Shimabara to Kitakyushu, about 3 hours',0,0],
+['Drive over the Kanmon Bridge to Motonosumi and back, about 1h 30m each way; drop the car in Kokura. Bullet train Kokura to Fukuyama, about 1 hour, then JR local to Onomichi, 20 min',10500,1],
 ['JR via Okayama to Kanonji, about 2h 30m; taxi or a local hire car between the shrine and the beach',4500,1],
 ['Train to Takamatsu, ferry to Shodoshima, 1 hour, ¥700 (fast boat ¥1,400, 30 min); home via the ferry to Shin-Okayama, 70 min, ¥1,200. The Uno ferry, ¥1,260, stops at Teshima',2900,1]]}};
 const RMY=y=>Math.round(y*0.0258).toLocaleString('en');
