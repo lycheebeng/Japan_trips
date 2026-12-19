@@ -24,10 +24,6 @@ button{font:inherit;color:inherit}
 .top .txt{max-width:66ch}
 h1{font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:900;text-wrap:balance;text-shadow:0 2px 0 rgba(0,0,0,.18)}
 .top p{margin:8px 0 0;max-width:62ch;opacity:.9}
-.stats{display:flex;gap:26px;background:rgba(10,20,48,.55);backdrop-filter:blur(4px);padding:10px 16px;border-radius:14px}
-.stats div{display:flex;flex-direction:column}
-.stats b{font-size:30px;line-height:1;font-weight:900}
-.stats span{font-size:13px;opacity:.85}
 
 /* Filter strips */
 .ctrl{background:var(--sea);color:var(--seaink);padding:0 max(4vw,16px) 14px;display:flex;flex-direction:column;gap:8px}
@@ -190,7 +186,7 @@ main{display:block}
 .card{width:calc(100% - 84px)}
 body{padding-bottom:var(--sheet-peek)}
 }
-@media(max-width:600px){.stats{gap:16px;padding:8px 12px}.stats b{font-size:22px}.top p{font-size:15px}.card{max-height:55%}.pday b{font-size:18px}}
+@media(max-width:600px){.top p{font-size:15px}.card{max-height:55%}.pday b{font-size:18px}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{
 body{padding:0}

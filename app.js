@@ -94,7 +94,10 @@ return{type:'circle',x:c[0],y:c[1],scaleY:ry/rx,shape:{cx:0,cy:0,r:rx},style:{op
 {id:'routeNow',type:'lines',coordinateSystem:'geo',polyline:true,silent:true,z:8,data:r.now,lineStyle:{color:col.eat,width:5,opacity:1,cap:'round',shadowBlur:S.night?12:0,shadowColor:col.eat},effect:{show:!reduce&&!!r.now.length,period:2.4,trailLength:.25,symbol:TRAINPATH,symbolSize:13,color:'#fff'}},
 {id:'pins',type:'scatter',coordinateSystem:'geo',z:10,data:pinData(),cursor:'pointer',label:{position:'right',distance:6,formatter:'{b}',fontSize:12,fontWeight:700,color:S.night?'#eef3ff':col.ink,textBorderColor:S.night?'#0b1426':p.ground,textBorderWidth:3,fontFamily:font},labelLayout:{hideOverlap:true},emphasis:{scale:1.25,label:{show:true}}}
 ]}};
-const refreshMap=()=>{if(!chart)return;chart.setOption(fullOpt(),{lazyUpdate:true});$('mapbox').classList.toggle('night',S.night);seasonTag();fxMode()};
+const refreshMap=()=>{writeHash();if(!chart)return;chart.setOption(fullOpt(),{lazyUpdate:true});$('mapbox').classList.toggle('night',S.night);seasonTag();fxMode()};
+
+// month, trip and open place live in the URL so a view can be shared or reloaded
+const writeHash=()=>{const h=new URLSearchParams();if(S.month)h.set('month',S.month);if(S.trip)h.set('trip',S.trip);if(S.sel)h.set('place',S.sel);const q=h.toString();history.replaceState(null,'',q?'#'+q:location.pathname+location.search)};
 
 /* ---------- Map setup and camera ---------- */
 const initMap=async()=>{const fail=()=>{$('nomap').style.display='grid';$('loading').classList.add('done')};if(!window.echarts)return fail();
@@ -134,7 +137,7 @@ lastFocus=document.activeElement;
 card.innerHTML=`<button class="x" aria-label="Close">×</button><h3>${esc(d.n)}</h3><div class="meta">${placeMeta(d)}</div><p>${esc(d.t)}</p>${monthBar(d.m)}<div class="reels">${reelsOf(d)}</div>`;
 card.classList.add('on');card.querySelector('.x').onclick=()=>select(null);
 if(zoom&&chart){const v=view();flyTo([d.lon,d.lat],Math.max(v.z,d.r==='tokyo'?14:7))}
-refreshMap();if(zoom){sheet('peek');if(phone.matches)$('mapbox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+refreshMap();if(zoom){sheet('peek');$('mapbox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
 if(zoom)setTimeout(()=>card.querySelector('.x').focus({preventScroll:true}),50)};
 
 /* ---------- Is it on the map? search ---------- */
@@ -192,7 +195,7 @@ const coverSVG=(id,cls='cover',ratio='xMidYMid slice')=>`<svg class="${cls}" vie
 /* ---------- Panel ---------- */
 const pane=$('pane');
 const goLine=(id,i)=>{const g=GO[id]&&GO[id].legs[i];return g?`<span class="go">${TRAIN}<span>${esc(g[0])}<em>${fare(g)}</em></span></span>`:''};
-const tripHTML=()=>`<h2>Four trips from your reels</h2><p class="lead">Your saved places span the whole country, so they split best into separate trips. Tap one to draw its route.</p>`+TRIPS.map(t=>{const on=S.trip===t.id;return`<div class="trip" data-on="${on}" data-t="${t.id}">${coverSVG(t.id)}<div class="tb"><h3>${t.name}</h3><div class="when">${t.len}. ${t.when}</div><div class="acts"><button class="btn" data-trip="${t.id}" aria-pressed="${on}">${on?'Hide route':'Show route'}</button><button class="btn hot" data-playt="${t.id}">▶ Play the trip</button><button class="btn alt" data-book="${t.id}">Open as a booklet</button></div></div><ul class="days">${t.days.map((d,i)=>`<li data-day="${i}" class="${on&&S.play&&S.play.i===i?'now':''}"><b>${d[0]}</b><span>${esc(d[1])}<br>${d[2].map(id=>`<button class="lk" data-p="${id}">${esc(byId[id].n)}</button>`).join(', ')}${goLine(t.id,i)}</span></li>`).join('')}</ul>${on&&GO[t.id]?`<div class="gotot"><b>Getting around, whole trip: ¥${goTot(t.id).toLocaleString('en')}, about RM${RMY(goTot(t.id))}</b><span>${esc(GO[t.id].note)} Fares at ¥1,000 to RM25.8. Lines marked estimate are my rough figures, not checked fares.</span></div>`:''}${t.plan&&on?planHTML(t.plan):''}</div>`}).join('');
+const tripHTML=()=>`<h2>Four trips from your reels</h2><p class="lead">Your saved places span the whole country, so they split best into separate trips. Tap one to draw its route.</p>`+TRIPS.map(t=>{const on=S.trip===t.id;return`<div class="trip" data-on="${on}" data-t="${t.id}">${coverSVG(t.id)}<div class="tb"><h3>${t.name}</h3><div class="when">${t.len}. ${t.when}</div><div class="acts"><button class="btn" data-trip="${t.id}" aria-pressed="${on}">${on?'Hide route':'Show route'}</button><button class="btn hot" data-playt="${t.id}">▶ Play the trip</button><button class="btn alt" data-book="${t.id}">Open as a booklet</button></div></div><ul class="days">${t.days.map((d,i)=>`<li data-day="${i}" class="${on&&S.play&&S.play.i===i?'now':''}"><b>${d[0]}</b><span>${esc(d[1])}<br>${d[2].map(id=>`<button class="lk" data-p="${id}">${esc(byId[id].n)}</button>`).join(', ')}${goLine(t.id,i)}</span></li>`).join('')}</ul>${on&&GO[t.id]?`<div class="gotot"><b>Getting around, whole trip: ¥${goTot(t.id).toLocaleString('en')}, about RM${RMY(goTot(t.id))}</b><span>${esc(GO[t.id].note)} Fares at ¥1,000 to RM25.8. Lines marked estimate are rough figures, not checked fares.</span></div>`:''}${t.plan&&on?planHTML(t.plan):''}</div>`}).join('');
 const planHTML=p=>`<div class="plan"><h4>Where to stay</h4><ul class="pl">${p.stays.map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ul><h4>Train pass</h4><p>${esc(p.pass)}</p><h4>What to book, and when</h4><ul class="pl">${p.steps.map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ul><h4>Budget per person</h4><table class="bud">${p.budget.map(x=>`<tr><td>${esc(x[0])}${x[2]?`<small>${esc(x[2])}</small>`:''}</td><td>RM${x[1]}</td></tr>`).join('')}<tr class="tot"><td>Total, roughly</td><td>${esc(p.total)}</td></tr></table><p class="note">${esc(p.fx)} Hotel and flight figures are estimates; seat prices are 2026’s.</p></div>`;
 const placesHTML=()=>{const q=S.q.toLowerCase();let h=`<h2>All ${D.length} places</h2><input class="search" id="q" type="search" placeholder="Search places" value="${esc(S.q)}" aria-label="Search places">`;
 for(const [rk,rn] of Object.entries(REG)){const list=D.filter(d=>d.r===rk&&visible(d)&&(!q||(d.n+' '+d.t).toLowerCase().includes(q)));if(!list.length)continue;
@@ -231,7 +234,7 @@ if(S.tab==='trips'){drawPane();const li=pane.querySelector(`.trip[data-t="${t.id
 if(announce){const d=t.days[S.play.i];say(`${d[0]}. ${d[1]}`)}
 if(t.id==='fireworks'&&/Sat 28/.test(t.days[S.play.i][0]))bigShow();
 if(S.play.on)timer=setTimeout(()=>{if(!S.play)return;if(S.play.i<t.days.length-1)goDay(S.play.i+1);else{S.play.on=false;drawPlayer()}},DAYMS)};
-const startPlay=id=>{if(S.sel)select(null);S.trip=id;S.play={trip:id,i:0,on:!reduce};S.tab='trips';sheet('peek');update();if(phone.matches)$('mapbox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});goDay(0);setTimeout(()=>{const b=player.querySelector('.pp');if(b)b.focus({preventScroll:true})},60)};
+const startPlay=id=>{if(S.sel)select(null);S.trip=id;S.play={trip:id,i:0,on:!reduce};S.tab='trips';sheet('peek');update();$('mapbox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});goDay(0);setTimeout(()=>{const b=player.querySelector('.pp');if(b)b.focus({preventScroll:true})},60)};
 const stopPlay=quiet=>{clearTimeout(timer);S.play=null;drawPlayer();if(!quiet){refreshMap();drawPane()}};
 player.addEventListener('click',e=>{const c=e.target.closest('[data-pc]');if(c){const a=c.dataset.pc;if(a==='prev')goDay(S.play.i-1);else if(a==='next')goDay(S.play.i+1);else if(a==='stop'){stopPlay();say('Playback closed')}else{S.play.on=!S.play.on;if(S.play.on&&S.play.i>=tripOf(S.trip).days.length-1)S.play.i=-1;if(S.play.on)goDay(S.play.i+1,true);else{clearTimeout(timer);drawPlayer()}player.querySelector('.pp').focus()}return}
 const d=e.target.closest('[data-pd]');if(d){goDay(+d.dataset.pd);return}
@@ -248,7 +251,7 @@ const openBook=(id,from)=>{const t=tripOf(id);bookFrom=from;const places=[...new
 book.innerHTML=`<div class="bk-bar"><strong>${esc(t.name)}</strong>${canPrint?'<button class="btn alt" id="bkPrint">Print or save as PDF</button>':''}<button class="btn" id="bkClose">Close</button></div><div class="bk-in">
 <section class="bk-cover">${coverSVG(t.id,'bkc','xMidYMid slice')}<small>Trip booklet</small><h2>${esc(t.name)}</h2><p>${esc(t.when)}</p><div class="bk-figs"><div><b>${esc(t.len)}</b><span>long</span></div><div><b>${places.length}</b><span>places</span></div>${GO[t.id]?`<div><b>¥${goTot(t.id).toLocaleString('en')}</b><span>getting around, about RM${RMY(goTot(t.id))}</span></div>`:''}</div></section>
 ${t.days.map((d,i)=>`<article class="bk-day"><header><b>${esc(d[0])}</b><h3>${esc(d[1])}</h3></header>${d[2].map(pid=>{const p=byId[pid];return`<div class="bk-place">${badge(p.c)}<div><h4>${esc(p.n)}</h4><div class="note" style="margin:2px 0 0">${CATS[p.c]} · ${REG[p.r]} · ${p.m.length?'Best: '+p.m.map(k=>MN[k-1]).join(', '):'Good any time of year'}</div><p>${esc(p.t)}</p>${monthBar(p.m)}<div class="reels">${reelsOf(p)}</div></div></div>`}).join('')}${goLine(t.id,i)}</article>`).join('')}
-${GO[t.id]?`<section class="bk-sec"><h3>Getting around</h3><div class="gotot" style="border-top:0;padding-top:0"><b>Whole trip: ¥${goTot(t.id).toLocaleString('en')}, about RM${RMY(goTot(t.id))}</b><span>${esc(GO[t.id].note)} Fares at ¥1,000 to RM25.8. Lines marked estimate are my rough figures, not checked fares.</span></div></section>`:''}
+${GO[t.id]?`<section class="bk-sec"><h3>Getting around</h3><div class="gotot" style="border-top:0;padding-top:0"><b>Whole trip: ¥${goTot(t.id).toLocaleString('en')}, about RM${RMY(goTot(t.id))}</b><span>${esc(GO[t.id].note)} Fares at ¥1,000 to RM25.8. Lines marked estimate are rough figures, not checked fares.</span></div></section>`:''}
 ${t.plan?`<section class="bk-sec"><h3>The plan</h3>${planHTML(t.plan)}</section>`:''}</div>`;
 openDlg();book.scrollTop=0;$('bkClose').onclick=closeDlg;if($('bkPrint'))$('bkPrint').onclick=()=>{try{window.print()}catch(e){}};$('bkClose').focus()};
 book.addEventListener('close',()=>{if(bookFrom&&document.contains(bookFrom))bookFrom.focus()});
@@ -303,5 +306,7 @@ const retheme=()=>{readCols();uriCache.clear();if(chart){const v=view();const o=
 new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
 
-readCols();update(false);initMap();
+const hq=new URLSearchParams(location.hash.slice(1)),hm=+hq.get("month"),ht=hq.get("trip"),hp=hq.get("place");
+if(hm>=1&&hm<=12)S.month=hm;if(tripOf(ht))S.trip=ht;
+readCols();update(false);initMap().then(()=>{if(Object.hasOwn(byId,hp))select(hp,true);else if(S.trip)showTrip(S.trip)});
 }
